@@ -5,6 +5,7 @@ module.exports = function (config) {
     browsers: ['ChromeHeadless'],
     files: [
       { pattern: 'test/MusicalScore/Graphical/VexFlow/Tab*_Test.ts', included: true },
+      { pattern: 'test/MusicalScore/Graphical/VexFlow/FingeringOrder_Test.ts', included: true },
       { pattern: 'test/MusicalScore/Graphical/VexFlow/VibratoGraceAnchors_Test.ts', included: true },
       { pattern: 'test/MusicalScore/Graphical/VexFlow/GlissandoCourtesy_Test.ts', included: true }
     ]

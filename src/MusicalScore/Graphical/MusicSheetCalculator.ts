@@ -3351,25 +3351,29 @@ export abstract class MusicSheetCalculator {
                             // }
                         }
                         if (fingerings.length > 0) {
-                            // const isBulkFingering: boolean = fingerings.last().sourceNote === fingerings[0].sourceNote;
-                            //   // bulk fingering = more than one fingering per note given in MusicXML. (some programs export like this sometimes)
-                            // console.log("isBulkFingering: " + isBulkFingering);
+                            // MusicXML chord notes and simultaneous voices need not arrive in pitch order.
+                            // Labels are stacked outwards from the staff: low to high above, high to low below.
+                            // Keep bulk instructions attached to one note in their original source order.
+                            const hasIndividualNotes: boolean = new Set(fingerings.map(f => f.sourceNote)).size > 1 &&
+                                fingerings.every(f => f.sourceNote?.Pitch !== undefined);
+                            if (hasIndividualNotes) {
+                                fingerings.sort((a, b) => a.sourceNote.Pitch.getHalfTone() - b.sourceNote.Pitch.getHalfTone());
+                            }
                             if (placement === PlacementEnum.Below) {
                                 fingerings.reverse();
                             }
-                            let topNote: Note;
-                            for (const gve of gse.graphicalVoiceEntries) {
-                                for (const note of gve.notes) {
-                                    if (!topNote || note.sourceNote.Pitch?.getHalfTone() > topNote.Pitch?.getHalfTone()) {
-                                        topNote = note.sourceNote;
+                            if (!hasIndividualNotes && placement === PlacementEnum.Above) {
+                                let topNote: Note;
+                                for (const gve of gse.graphicalVoiceEntries) {
+                                    for (const note of gve.notes) {
+                                        if (!topNote || note.sourceNote.Pitch?.getHalfTone() > topNote.Pitch?.getHalfTone()) {
+                                            topNote = note.sourceNote;
+                                        }
                                     }
                                 }
-                            }
-                            if (fingerings[0].sourceNote === topNote && placement === PlacementEnum.Above) {
-                                // || fingerings[0].sourceNote === topNote && placement === PlacementEnum.Below && isBulkFingering // doesn't seem necessary
-                                // TODO more elegant solution: order fingerings in the order of each individual note.
-                                //   this is already a rare situation though, would be even more rare for this to matter, and more complex.
-                                fingerings.reverse();
+                                if (fingerings[0].sourceNote === topNote) {
+                                    fingerings.reverse();
+                                }
                             }
                         }
                         for (let i: number = 0; i < fingerings.length; i++) {
