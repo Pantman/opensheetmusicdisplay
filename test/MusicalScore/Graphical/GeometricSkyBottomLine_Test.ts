@@ -74,6 +74,8 @@ describe("GeometricSkyBottomLineCalculation", () => {
         /** Tolerance for the fraction of values differing by more than 0.5 units (default 0.005).
          *  E.g. the tablature sample has known benign difference classes slightly above the default. */
         bigDiffFractionTolerance?: number;
+        /** Allow a bounded bottom-line origin shift when comparing TAB with rasterized stave-line holes. */
+        bottomLineOriginTolerance?: number;
     }
 
     /** Fresh load + one captured first render with the given method.
@@ -117,11 +119,23 @@ describe("GeometricSkyBottomLineCalculation", () => {
             for (const part of ["sky", "bottom"]) {
                 const geometricValues: number[] = (geometric[i] as never)[part];
                 const rasterValues: number[] = (raster[i] as never)[part];
+                let originOffset: number = 0;
+                if (part === "bottom" && options.bottomLineOriginTolerance !== undefined) {
+                    // updateLines() sets each bottom-line origin from its shallowest sample. Raster TAB clears
+                    // the stave lines behind frets, while the geometric context preserves them. The resulting
+                    // origin difference can shift almost the entire line. Bound it separately, then compare shape.
+                    const offsets: number[] = geometricValues.map((value, j) => value - rasterValues[j])
+                        .filter(Number.isFinite).sort((a, b) => a - b);
+                    expect(offsets.length, `bottom-line samples on staffline ${i}`).to.be.greaterThan(0);
+                    originOffset = offsets[Math.floor(offsets.length / 2)];
+                    expect(Math.abs(originOffset), `bottom-line origin difference on staffline ${i}`)
+                        .to.be.at.most(options.bottomLineOriginTolerance);
+                }
                 for (let j: number = 0; j < geometricValues.length; j++) {
                     if (isNaN(geometricValues[j]) || isNaN(rasterValues[j])) {
                         continue;
                     }
-                    const difference: number = Math.abs(geometricValues[j] - rasterValues[j]);
+                    const difference: number = Math.abs(geometricValues[j] - rasterValues[j] - originOffset);
                     valuesCompared++;
                     sumAbsoluteDifference += difference;
                     if (difference > 0.5) {
@@ -167,7 +181,7 @@ describe("GeometricSkyBottomLineCalculation", () => {
         // and browser-dependent text metrics at the bend texts, where the geometric result covers more)
         this.timeout(30000);
         await compareGeometricWithRaster("OSMD_Function_Test_Tablature_Alleffects.musicxml",
-            { bigDiffFractionTolerance: 0.012 });
+            { bigDiffFractionTolerance: 0.012, bottomLineOriginTolerance: 0.45 });
     });
 
     it("agrees with the raster calculation on the first render with extra graphical measures", async function (): Promise<void> {
