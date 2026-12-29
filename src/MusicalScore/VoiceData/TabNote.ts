@@ -12,6 +12,8 @@ export interface TabBendSegment {
 }
 
 export class TabNote extends Note {
+    /** MusicXML doit with line-shape="straight", anchored to this chord member. */
+    public StraightDoit: boolean = false;
     constructor(voiceEntry: VoiceEntry, parentStaffEntry: SourceStaffEntry, length: Fraction, pitch: Pitch, sourceMeasure: SourceMeasure,
                 stringNumber: number, fretNumber: number, bendArray: TabBendSegment[]) {
         super(voiceEntry, parentStaffEntry, length, pitch, sourceMeasure);

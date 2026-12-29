@@ -450,7 +450,7 @@ export class VexFlowGraphicalNote extends GraphicalNote {
         }
         const modifiers: HTMLElement[] = children.slice(2 * positionCount).filter((child: HTMLElement) =>
             !child.classList.contains("vf-stem") && !child.classList.contains("vf-flag") &&
-            (child.tagName !== "g" || child.classList.contains("vf-tab-rhythm-dot")));
+            (child.tagName !== "g" || child.classList.contains("vf-tab-rhythm-dot") || child.classList.contains("vf-tab-doit")));
         return { frets, modifiers };
     }
 
@@ -463,7 +463,7 @@ export class VexFlowGraphicalNote extends GraphicalNote {
         if (element.children.length > 0) {
             for (const path of element.children) {
                 if (path.tagName !== "g") {
-                    path.setAttribute("fill", color);
+                    VexFlowGraphicalNote.colorShapes(path, color);
                 } else if (path.classList.contains("vf-ornament")) {
                     VexFlowGraphicalNote.colorShapes(path, color);
                 }

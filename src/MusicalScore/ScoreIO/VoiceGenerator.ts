@@ -569,6 +569,8 @@ export class VoiceGenerator {
                          stringNumber, fretNumber, bends);
       (note as TabNote).FretVisible = notationNode?.attribute("print-object")?.value !== "no";
       (note as TabNote).FretParentheses = node.element("notehead")?.attribute("parentheses")?.value === "yes";
+      (note as TabNote).StraightDoit = notationNode.elements("articulations").some(articulations =>
+          articulations.elements("doit").some(doit => doit.attribute("line-shape")?.value === "straight"));
     }
 
     this.addNoteInfo(note, noteTypeXml, printObject, isCueNote, normalNotes,

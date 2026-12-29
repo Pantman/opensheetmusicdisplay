@@ -1,3 +1,4 @@
+import { TabDoit } from "./TabDoit";
 import Vex from "vexflow";
 import VF = Vex.Flow;
 import {ClefEnum} from "../../VoiceData/Instructions/ClefInstruction";
@@ -1465,6 +1466,9 @@ export class VexFlowConverter {
 
         for (let i: number = 0, len: number = notes.length; i < len; i += 1) {
             (notes[i] as VexFlowGraphicalNote).setIndex(vfnote, i);
+            if ((notes[i].sourceNote as TabNote).StraightDoit && notes[i].sourceNote.isVisible()) {
+                vfnote.addModifier(new TabDoit(), i);
+            }
         }
 
         // VexFlow's Bend.format() moves each bend further right than the preceding bend of the same note.
