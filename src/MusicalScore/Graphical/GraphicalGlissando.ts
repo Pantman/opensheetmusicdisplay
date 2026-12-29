@@ -86,11 +86,12 @@ export class GraphicalGlissando {
             if (lastMeasure.IsExtraGraphicalMeasure) {
                 lastMeasure = lastMeasure.ExtraGraphicalMeasurePreviousMeasure;
             }
-            if (lastMeasure.parentSourceMeasure.HasEndLine) {
+            if (lastMeasure?.parentSourceMeasure?.HasEndLine) {
                 return;
                 // TODO inquire how this can happen: start of glissando at end of last measure. maybe faulty xml? or about slur/slide indices?
             }
-            endX = lastMeasure.PositionAndShape.RelativePosition.x + lastMeasure.PositionAndShape.Size.width;
+            endX = lastMeasure ? lastMeasure.PositionAndShape.RelativePosition.x + lastMeasure.PositionAndShape.Size.width :
+                staffLine.PositionAndShape.Size.width;
             if (endX - startX > rules.GlissandoStafflineEndOffset) {
                 startX = endX - rules.GlissandoStafflineEndOffset;
             } // else: don't try to set a potentially bigger offset for a note very close to the staffline end

@@ -9,6 +9,13 @@ import { SourceMeasure } from "./SourceMeasure";
 export interface TabBendSegment {
     bendalter: number;
     direction: string;
+    preBend?: boolean;
+}
+
+export interface TabSlide {
+    type: string;
+    number: string;
+    lineType: string;
 }
 
 export class TabNote extends Note {
@@ -25,6 +32,7 @@ export class TabNote extends Note {
     /** Whether the fret number is drawn: false when the `<notations>` with string and fret have print-object="no",
      *  e.g. for the end note of a bend from MuseScore (see VoiceGenerator). */
     public FretVisible: boolean = true;
+    public TabSlides: TabSlide[] = [];
     /** Whether the fret number is drawn in parentheses, from `<notehead parentheses="yes">`. */
     public FretParentheses: boolean = false;
 

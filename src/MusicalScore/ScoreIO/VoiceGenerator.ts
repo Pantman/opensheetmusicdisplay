@@ -554,7 +554,7 @@ export class VoiceGenerator {
             if (releaseNode !== undefined || (parseFloat(bendalterNote.value) < 0 && !isPreBend)) {
               bends.push({bendalter: parseFloat(bendalterNote.value), direction: "down"});
             } else {
-              bends.push({bendalter: parseFloat(bendalterNote.value), direction: "up"});
+              bends.push({bendalter: parseFloat(bendalterNote.value), direction: "up", ...(isPreBend ? {preBend: true} : {})});
             }
           });
       }
@@ -567,6 +567,10 @@ export class VoiceGenerator {
       // create TabNote
       note = new TabNote(this.currentVoiceEntry, this.currentStaffEntry, noteLength, pitch, this.currentMeasure,
                          stringNumber, fretNumber, bends);
+      (note as TabNote).TabSlides = node.elements("notations").flatMap(n => n.elements("slide").map(s => ({
+        type: s.attribute("type")?.value, number: s.attribute("number")?.value || "1",
+        lineType: s.attribute("line-type")?.value || "solid"
+      })));
       (note as TabNote).FretVisible = notationNode?.attribute("print-object")?.value !== "no";
       (note as TabNote).FretParentheses = node.element("notehead")?.attribute("parentheses")?.value === "yes";
       (note as TabNote).StraightDoit = notationNode.elements("articulations").some(articulations =>

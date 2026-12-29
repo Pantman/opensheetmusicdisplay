@@ -1,3 +1,5 @@
+import { TabBend, formatTabBendInterval } from "./TabBendLayout";
+import { VexFlowVoiceEntry } from "./VexFlowVoiceEntry";
 import { TabDoit } from "./TabDoit";
 import Vex from "vexflow";
 import VF = Vex.Flow;
@@ -1398,11 +1400,13 @@ export class VexFlowConverter {
                     if (bend.bendalter === 0) { return; }
                     if (bend.direction === "up") {
                         bentSemitones += Math.abs(bend.bendalter);
-                        tabPhrases.push({type: VF.Bend.UP, text: VexFlowConverter.bendText(bentSemitones)});
+                        tabPhrases.push({type: VF.Bend.UP, text: rules.TabConnectedBends ? formatTabBendInterval(bend.bendalter) :
+                            VexFlowConverter.bendText(bentSemitones)});
                     } else {
                         bentSemitones -= Math.abs(bend.bendalter);
                         // a release back to the unbent note isn't labeled
-                        tabPhrases.push({type: VF.Bend.DOWN, text: bentSemitones > 0 ? VexFlowConverter.bendText(bentSemitones) : ""});
+                        tabPhrases.push({type: VF.Bend.DOWN,
+                            text: !rules.TabConnectedBends && bentSemitones > 0 ? VexFlowConverter.bendText(bentSemitones) : ""});
                     }
                 });
             }
@@ -1474,6 +1478,7 @@ export class VexFlowConverter {
         // VexFlow's Bend.format() moves each bend further right than the preceding bend of the same note.
         // Add the top string's bend first so that the curves stay nested instead of crossing.
         const bendIndices: number[] = tabBends.map((_, index) => index).sort((a, b) => tabPositions[a].str - tabPositions[b].str);
+        const sharedPeak: boolean = rules.TabConnectedBends && notes.length > 1 && TabBend.canSharePeak(gve);
         for (const index of bendIndices) {
             const tabPhrases: {type: number, text: string}[] = tabBends[index];
             if (tabPhrases.length === 0) {
@@ -1483,9 +1488,15 @@ export class VexFlowConverter {
             //   (the legacy constructor's release flag adds an up segment of its own).
             //   Without a width, VexFlow sizes each segment by its text (Bend.updateWidth()) like the legacy constructor;
             //   the typings require one.
-            const bend: VF.Bend = new VF.Bend("", false, tabPhrases as { type: number, text: string, width: number }[]);
+            // Retain independent, string-indexed 3.0 bends on mixed chords.
+            const bend: VF.Bend = rules.TabConnectedBends && (notes.length === 1 || sharedPeak) ?
+                new TabBend(gve as VexFlowVoiceEntry, tabPhrases) :
+                new VF.Bend("", false, tabPhrases as { type: number, text: string, width: number }[]);
             VexFlowConverter.setVexFlowTextFontOfBend(bend, rules);
             vfnote.addModifier(bend, index);
+            if (sharedPeak) {
+                break;
+            }
         }
 
         // The duration already contains the dots in its ticks. Add only the glyphs, once per chord.

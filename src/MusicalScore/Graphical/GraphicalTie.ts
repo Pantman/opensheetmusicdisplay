@@ -1,3 +1,5 @@
+import { Note } from "../VoiceData/Note";
+import { TabNote } from "../VoiceData/TabNote";
 import {Tie} from "../VoiceData/Tie";
 import {GraphicalNote} from "./GraphicalNote";
 import Vex from "vexflow";
@@ -7,6 +9,14 @@ import VF = Vex.Flow;
  * The graphical counterpart of a [[Tie]].
  */
 export class GraphicalTie {
+    /** Compatibility marker for the outgoing sustain at a hammer-on or pull-off endpoint.
+     * OSMD 3 supplies the tie itself via NoteTies, so no synthetic tie is needed. */
+    public get tabRecoveredSustain(): boolean {
+        const note: Note = this.startNote?.sourceNote;
+        return this.tie?.Type === "" && note instanceof TabNote && note.NoteTies.some(tie =>
+            (tie.Type === "H" || tie.Type === "P") && tie.Notes[tie.Notes.length - 1] === note);
+    }
+
     private tie: Tie;
     private startNote: GraphicalNote;
     private endNote: GraphicalNote;

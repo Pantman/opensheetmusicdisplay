@@ -245,6 +245,10 @@ export class EngravingRules {
      */
     public TabRhythmRendered: boolean;
     public TabBeamsRendered: boolean;
+    /** Show explicit rests on TAB staves, including whole-measure rests. */
+    public TabRestsRendered: boolean = false;
+    /** Connect held bends and releases and share the peak of matching chord bends. */
+    public TabConnectedBends: boolean = false;
     /** The highest fret of the fretboard, for the tablature of a transposed sheet: a note whose transposed fret would be above it
      *  (or below 0) is moved to another string, see TabFretTransposer. Default 24. */
     public TabTransposeMaxFret: number;

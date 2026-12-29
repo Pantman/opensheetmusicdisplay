@@ -1,3 +1,4 @@
+import { drawTabRestSymbols } from "./TabRestSymbols";
 import Vex from "vexflow";
 import VF = Vex.Flow;
 import { Fraction } from "../../../Common/DataObjects/Fraction";
@@ -275,6 +276,9 @@ export class VexFlowTabMeasure extends VexFlowMeasure {
         this.configureBendSpans();
         this.updateTabNoteBackgroundColors();
         super.draw(ctx);
+        if (!this.MeasureRepeat && !(this.parentSourceMeasure.multipleRestMeasures && this.rules.RenderMultipleRestMeasures)) {
+            drawTabRestSymbols(this, ctx);
+        }
 
         // draw multi-measure rest: unlike a classical measure, this is not a VexFlowMultiRestMeasure class,
         //   so we need to add the multiple measure rest element drawing here.

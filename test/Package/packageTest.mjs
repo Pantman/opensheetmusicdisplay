@@ -33,6 +33,10 @@ const expectedFiles = [
     "build/dist/src/index.d.ts",
 ];
 
+if (FS.existsSync(Path.join(repoDirectory, "build/musicmaster-source.json"))) {
+    expectedFiles.push("build/musicmaster-source.json");
+}
+
 let failures = 0;
 let checks = 0;
 

@@ -1,6 +1,6 @@
 {
   "name": "opensheetmusicdisplay",
-  "version": "3.0.0",
+  "version": "3.0.0-musicmaster.1",
   "description": "An open source JavaScript engine for displaying MusicXML based on VexFlow.",
   "main": "build/opensheetmusicdisplay.min.js",
   "types": "build/dist/src/index.d.ts",
@@ -47,7 +47,9 @@
     "test:visual:build:old": "npm run prebuild && npm run build:webpack && npm run generate:current && npm run test:visual:old",
     "test:visual:build:batch": "npm run prebuild && npm run build:webpack && npm run generate:current:batch && npm run test:visual",
     "test:visual:singletest": "node ./test/Util/visualRegression.mjs ./visual_regression Beethoven",
-    "test:visual:singletest:old": "sh ./test/Util/visual_regression.sh ./visual_regression Beethoven"
+    "test:visual:singletest:old": "sh ./test/Util/visual_regression.sh ./visual_regression Beethoven",
+    "musicmaster:build": "npm run prebuildVexflow && npm run build:webpack",
+    "musicmaster:test": "tsc --noEmit -p tsconfig.json && TEST_BROWSERS=chrome vitest run MusicMaster CrossStaffChords TabFretFontWeight TabDoits"
   },
   "files": [
     "build/dist/src",
@@ -55,7 +57,8 @@
     "build/opensheetmusicdisplay.min.js.LICENSE.txt",
     "AUTHORS",
     "CHANGELOG.md",
-    "README.md"
+    "README.md",
+    "build/musicmaster-source.json"
   ],
   "repository": {
     "type": "git",

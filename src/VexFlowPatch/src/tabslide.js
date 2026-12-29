@@ -87,10 +87,14 @@ export class TabSlide extends TabTie {
         ctx.setLineDash(lineDash);
       }
       ctx.beginPath();
-      ctx.moveTo(first_x_px, slide_y + (3 * direction));
-      ctx.lineTo(last_x_px, slide_y - (3 * direction));
+      const legato = this.render_options.legato_slide;
+      const rise = (legato ? 4 : 3) * direction;
+      if (legato) ctx.openGroup('tab-slide');
+      ctx.moveTo(first_x_px, slide_y + (this.first_note || !legato ? rise : 0));
+      ctx.lineTo(last_x_px, slide_y - (this.last_note || !legato ? rise : 0));
       if (!lineDash) ctx.closePath(); // Retracing a dashed line would paint over its gaps.
       ctx.stroke();
+      if (legato) ctx.closeGroup();
       ctx.restore();
     }
 
