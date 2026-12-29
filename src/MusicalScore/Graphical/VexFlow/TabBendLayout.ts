@@ -164,7 +164,7 @@ export class TabBend extends VF.Bend {
     private label(context: Vex.IRenderContext, text: string, x: number, top: number): void {
         context.setRawFont(this.font);
         // SVG bounds can begin to the left of the text origin (e.g. in Firefox).
-        const bounds: {width: number; x?: number} = context.measureText(text);
+        const bounds: {width: number, x?: number} = context.measureText(text);
         context.fillText(text, x - bounds.width / 2 - (bounds.x ?? 0), top - 4);
     }
 
