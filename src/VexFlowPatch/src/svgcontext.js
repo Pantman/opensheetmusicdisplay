@@ -843,6 +843,8 @@ export class SVGContext {
 
     txt.textContent = text;
     this.applyAttributes(txt, this.attributes);
+    // Measure bearings from the origin even if a preceding rectangle left an x attribute.
+    txt.setAttribute("x", "0");
 
     // Temporarily add it to the document for measurement.
     this.svg.appendChild(txt);
